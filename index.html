@@ -14,7 +14,7 @@
         const button = document.getElementById('theme-toggle');
         if (button) {
           button.setAttribute('aria-pressed',String(dark));
-          button.textContent = dark ? '夜間模式 開' : '夜間模式 關';
+          button.textContent = dark ? '夜間 開' : '夜間 關';
         }
       }
       function toggle() {
@@ -394,8 +394,27 @@ header nav{scrollbar-width:thin;scrollbar-color:#d6d3d1 transparent}
     }
 
     /* Hide furigana when toggled off */
-    .function-settings{max-width:72rem;margin:auto;padding:.25rem 1rem;font-size:.85rem}
-    .function-settings[open] summary{margin-bottom:.35rem}
+    .notebook-toolbar{max-width:72rem;margin:auto;padding:.25rem .5rem;display:flex;align-items:center;justify-content:space-between;gap:.25rem;flex-wrap:wrap}
+    .notebook-aids{display:flex;flex-wrap:wrap;gap:.25rem}
+    header .notebook-toolbar .control{display:inline-flex;align-items:center;gap:.2rem;min-height:38px;padding:.25rem .45rem;font-size:.8rem;line-height:1.2;white-space:nowrap}
+    #notebook-navigation{margin-inline-start:auto}
+    #notebook-navigation summary{list-style:none;cursor:pointer}
+    #notebook-navigation summary::-webkit-details-marker{display:none}
+    #notebook-navigation > summary::after{content:"▾"}
+    #notebook-navigation[open] > summary::after{content:"▴"}
+    .notebook-menu{position:absolute;inset-inline-end:max(.5rem,calc((100% - 72rem)/2 + .5rem));top:calc(100% + .25rem);
+      width:min(16rem,calc(100vw - 1rem));max-height:calc(100dvh - var(--header-height,46px) - 1rem);overflow:auto;
+      padding:.25rem;background:var(--night-surface,#fff);border:1px solid var(--night-line,#d6d3d1);
+      border-radius:.75rem;box-shadow:0 8px 20px #0002}
+    #function-bar button{display:block;width:100%;min-height:38px;padding:.25rem .6rem;border-radius:.4rem;text-align:start}
+    #function-bar button:hover,#function-bar button[aria-current="page"]{background:var(--night-indigo-panel,#eef2ff);color:var(--night-indigo-ink,#3730a3)}
+    .notebook-order{border-top:1px solid var(--night-line,#e7e5e4);margin:.25rem .4rem 0;padding:.3rem 0}
+    .notebook-order summary{padding:.4rem .2rem;color:var(--night-indigo-ink,#4338ca);font-size:.85rem;font-weight:600}
+    .notebook-order summary::before{content:"↕";margin-inline-end:.45rem}
+    .notebook-order select{width:100%;margin:.2rem 0}
+    .notebook-order-actions{display:flex;flex-wrap:wrap;gap:.25rem}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+    .study-progress{margin-inline-start:auto}
     .pdf-option-group{border-top:1px solid var(--night-line,#ddd);padding:.8rem 0}
     .pdf-option-group h3 small{font-weight:400}
     .pdf-option-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.4rem;margin-top:.5rem}
@@ -546,105 +565,41 @@ html[data-theme="dark"] header nav{scrollbar-color:var(--night-line) var(--night
 
   <!-- ==================== STICKY HEADER ==================== -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <!-- Brand Title -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
-          文
-        </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
-            日本語文法ノート・インタラクティブ学習帳
-          </h1>
-          <p class="text-xs text-slate-500">
-            <span data-total></span> 條文法 ｜ 主筆記 1–200 ・ 補充篇 201–242 ・ N4／N3 基礎篇 243–258
-          </p>
-        </div>
-      </div>
-
-      <!-- Progress Pill & Controls -->
-      <div class="flex items-center gap-2.5 flex-wrap">
-        <button type="button" class="control pref" id="theme-toggle" aria-pressed="false" onclick="notebookTheme.toggle()">夜間模式</button>
-        <button id="pref-clue" class="control pref" type="button" onclick="toggleAid('showClues')" aria-pressed="true">🔑 線索 開</button>
-        <button id="pref-translation" class="control pref" type="button" onclick="toggleAid('showTranslations')" aria-pressed="true">翻譯 開</button>
-        <button
-          id="toggle-furigana-btn"
-          onclick="toggleFurigana()"
-          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-slate-700 border border-stone-200 transition flex items-center gap-1.5"
-          title="切換假名標註 (Toggle Furigana)"
-        >
-          <span>ふりがな:</span>
-          <span id="furigana-status" class="font-bold text-indigo-600">ON</span>
+    <div class="notebook-toolbar">
+      <div class="notebook-aids" role="group" aria-label="顯示設定">
+        <button type="button" class="control pref" id="theme-toggle" aria-label="夜間模式" aria-pressed="false" onclick="notebookTheme.toggle()">夜間</button>
+        <button type="button" class="control pref" id="pref-clue" aria-label="線索" aria-pressed="true" onclick="toggleAid('showClues')">線索 開</button>
+        <button type="button" class="control pref" id="pref-translation" aria-label="翻譯" aria-pressed="true" onclick="toggleAid('showTranslations')">翻譯 開</button>
+        <button type="button" class="control pref" id="toggle-furigana-btn" aria-label="振假名" aria-pressed="true" onclick="toggleFurigana()">
+          假名 <span id="furigana-status">開</span>
         </button>
-
-        <div class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center gap-1.5">
-          <span>掌握進度:</span>
-          <span id="mastered-count">0</span><span>/ <span data-total></span></span>
-        </div>
       </div>
+      <details id="notebook-navigation">
+        <summary class="control">功能</summary>
+        <div class="notebook-menu"><nav id="function-bar" aria-label="學習功能">
+          <button type="button" id="tab-study" aria-controls="view-study" aria-current="page" onclick="chooseNotebookView('study')">文法ノート</button>
+          <button type="button" id="tab-guide" aria-controls="view-guide" onclick="chooseNotebookView('guide')">使用說明與考試攻略</button>
+          <button type="button" id="tab-flash" aria-controls="view-flash" onclick="chooseNotebookView('flash')">閃卡背誦</button>
+          <button type="button" id="tab-mc" aria-controls="view-mc" onclick="chooseNotebookView('mc')">全範圍 MC 測驗</button>
+          <button type="button" id="tab-similar" aria-controls="view-similar" onclick="chooseNotebookView('similar')">近義文法選擇</button>
+          <button type="button" id="tab-star" aria-controls="view-star" onclick="chooseNotebookView('star')">★ 星題排列</button>
+          <button type="button" id="tab-past" aria-controls="view-past" onclick="chooseNotebookView('past')">考古題實戰</button>
+          <button type="button" id="tab-drag" aria-controls="view-drag" onclick="chooseNotebookView('drag')">拖曳填空</button>
+          <button type="button" id="tab-test" aria-controls="view-test" onclick="chooseNotebookView('test')">句子重組與辨析</button>
+        </nav>
+        <details class="notebook-order">
+          <summary>調整功能順序</summary>
+          <label class="sr-only" for="function-order-select">選擇要移動的功能</label>
+          <select id="function-order-select" class="control"></select>
+          <div class="notebook-order-actions">
+            <button type="button" class="control" id="function-up">↑ 上移</button>
+            <button type="button" class="control" id="function-down">↓ 下移</button>
+            <button type="button" class="control" id="function-reset">恢復預設</button>
+          </div>
+          <span id="function-order-status" class="sr-only" role="status"></span>
+        </details></div>
+      </details>
     </div>
-
-    <details class="function-settings"><summary>調整功能列順序</summary>
-      <label for="function-order-select">功能</label> <select id="function-order-select" class="control"></select>
-      <button type="button" class="control" id="function-up">← 左移</button>
-      <button type="button" class="control" id="function-down">右移 →</button>
-      <button type="button" class="control" id="function-reset">恢復預設</button>
-      <span id="function-order-status" role="status"></span>
-    </details>
-    <div class="function-settings"><button type="button" class="control" id="download-notebook">下載此網頁</button></div>
-    <!-- Navigation Tabs -->
-    <nav id="function-bar" aria-label="主要功能" class="max-w-6xl mx-auto px-4 sm:px-6 flex gap-1 sm:gap-2 overflow-x-auto pb-0">
-      <button
-        id="tab-study"
-        onclick="switchTab('study')"
-        class="tab-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap flex items-center gap-1.5"
-      >
-        <span>📖 文法ノート</span>
-        <span class="text-xs px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700"><span data-total></span></span>
-      </button>
-      <button id="tab-guide" aria-controls="view-guide" onclick="switchTab('guide')" class="tab-btn px-3.5 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 whitespace-nowrap">使用說明與考試攻略</button>
-      <button
-        id="tab-flash"
-        onclick="switchTab('flash')"
-        class="tab-btn px-3.5 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5"
-      >
-        <span>🃏 閃卡背誦</span>
-        <span class="text-xs px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-800" data-clue>Clue</span>
-      </button>
-      <button
-        id="tab-mc"
-        onclick="switchTab('mc')"
-        class="tab-btn px-3.5 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5"
-      >
-        <span>📝 全範圍 MC 測驗</span>
-        <span class="text-xs px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800"><span data-total></span>題</span>
-      </button>
-      <button id="tab-similar" onclick="switchTab('similar')" class="tab-btn px-3.5 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 whitespace-nowrap">近義文法選擇</button>
-      <button id="tab-star" onclick="switchTab('star')" class="tab-btn px-3.5 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">★ 星題排列</button>
-      <button
-        id="tab-past"
-        onclick="switchTab('past')"
-        class="tab-btn px-3.5 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5"
-      >
-        <span>🏛️ 考古題實戰</span>
-        <span class="text-xs px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-800">JLPT MC</span>
-      </button>
-      <button
-        id="tab-drag"
-        onclick="switchTab('drag')"
-        class="tab-btn px-3.5 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5"
-      >
-        <span>🧩 拖曳填空</span>
-        <span class="text-xs px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800"><span data-total></span>題</span>
-      </button>
-      <button
-        id="tab-test"
-        onclick="switchTab('test')"
-        class="tab-btn px-3.5 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5"
-      >
-        <span>🎯 句子重組 &amp; 辨析</span>
-      </button>
-    </nav>
   </header>
 
   <!-- ==================== MAIN CONTENT ==================== -->
@@ -703,7 +658,8 @@ html[data-theme="dark"] header nav{scrollbar-color:var(--night-line) var(--night
       <div class="level-picker"><label for="study-level">依 JLPT 等級顯示</label>
         <select id="study-level" class="range-control" onchange="renderStudyCards()">
           <option value="all">全部等級</option><option value="N43">N4 ＋ N3</option><option value="N4">N4</option><option value="N3">N3</option><option value="N2">N2</option><option value="N1">N1</option><option value="N5">N5</option></select>
-        <span id="study-matches" aria-live="polite"></span></div>
+        <span id="study-matches" aria-live="polite"></span>
+        <span class="study-progress">已掌握 <span id="mastered-count">0</span> / <span data-total></span></span></div>
       <p class="range-note">JLPT 等級為學習參考。不同用法可跨級，篩選時會列入相應等級。</p>
       <!-- Cards Grid -->
       <div id="study-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
@@ -29721,7 +29677,7 @@ html[data-theme="dark"] header nav{scrollbar-color:var(--night-line) var(--night
 
     function applyAidPreferences() {
       for (const [key,buttonId,label,bodyClass] of [
-        ['showClues','pref-clue','🔑 線索','hide-clues'],
+        ['showClues','pref-clue','線索','hide-clues'],
         ['showTranslations','pref-translation','翻譯','hide-translations']
       ]) {
         const enabled=appState[key];
@@ -29751,12 +29707,13 @@ html[data-theme="dark"] header nav{scrollbar-color:var(--night-line) var(--night
 
     function applyFuriganaState() {
       const status = document.getElementById('furigana-status');
+      document.getElementById('toggle-furigana-btn').setAttribute('aria-pressed', String(appState.showFurigana));
       if (appState.showFurigana) {
         document.body.classList.remove('hide-furigana');
-        if (status) status.textContent = 'ON';
+        if (status) status.textContent = '開';
       } else {
         document.body.classList.add('hide-furigana');
-        if (status) status.textContent = 'OFF';
+        if (status) status.textContent = '關';
       }
     }
 
@@ -29827,12 +29784,10 @@ html[data-theme="dark"] header nav{scrollbar-color:var(--night-line) var(--night
         if (!section || !btn) return;
         if (v === tabName) {
           section.classList.remove('hidden');
-          btn.classList.remove('border-transparent', 'text-slate-600', 'font-medium');
-          btn.classList.add('border-indigo-600', 'text-indigo-600', 'font-semibold');
+          btn.setAttribute('aria-current', 'page');
         } else {
           section.classList.add('hidden');
-          btn.classList.remove('border-indigo-600', 'text-indigo-600', 'font-semibold');
-          btn.classList.add('border-transparent', 'text-slate-600', 'font-medium');
+          btn.removeAttribute('aria-current');
         }
       });
 
@@ -31521,52 +31476,84 @@ function renderOptionCards() {
       ${q.cards[i]?`<button class="control" onclick="document.getElementById('pdf-option-library').hidden=true;openGrammar(${q.cards[i]})">第 ${q.cards[i]} 條文法卡</button>`:''}
       ${sourceLink(q.reference,'逐項詳解 ↗')}</details>`).join('')}</div></section>`).join('')||'<p>查無符合的選項。</p>';
 }
-function setupFunctionOrder() {
-  const nav=document.getElementById('function-bar');
-  const picker=document.getElementById('function-order-select');
-  const byId=new Map([...nav.querySelectorAll('.tab-btn')].map(b=>[b.id,b]));
-  const defaults=[...byId.keys()];
-  const up=document.getElementById('function-up');
-  const down=document.getElementById('function-down');
-  const status=document.getElementById('function-order-status');
-  const key='jlpt_notebook_function_order';
-  let order=defaults.slice();
+function chooseNotebookView(view) {
+  const navigation = document.getElementById('notebook-navigation');
+  navigation.open = false;
+  navigation.querySelector('summary').focus({preventScroll:true});
+  if (view !== appState.activeTab) window.scrollTo(0,0);
+  switchTab(view);
+}
+
+function setupNotebookOrder() {
+  const nav = document.getElementById('function-bar');
+  const picker = document.getElementById('function-order-select');
+  const up = document.getElementById('function-up');
+  const down = document.getElementById('function-down');
+  const status = document.getElementById('function-order-status');
+  const byId = new Map([...nav.children].map(button => [button.id, button]));
+  const defaults = [...byId.keys()];
+  const storageKey = 'jlpt_notebook_function_order';
+  let order = defaults.slice();
   try {
-    const saved=JSON.parse(localStorage.getItem(key));
-    if(Array.isArray(saved)) order=[...new Set([...saved.filter(id=>byId.has(id)),...defaults])];
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(saved)) order = [...new Set([...saved.filter(id => byId.has(id)), ...defaults])];
   } catch {}
-  function update(id=order[0]) {
-    nav.append(...order.map(item=>byId.get(item)));
-    picker.replaceChildren(...order.map(item=>new Option(byId.get(item).textContent.replace(/\s+/g," ").trim(),item)));
-    picker.value=id;
-    const index=order.indexOf(id);
-    up.disabled=index===0;
-    down.disabled=index===order.length-1;
+
+  function updateButtons() {
+    const index = order.indexOf(picker.value);
+    up.disabled = index <= 0;
+    down.disabled = index === order.length - 1;
   }
+
+  function render(selected = order[0]) {
+    nav.append(...order.map(id => byId.get(id)));
+    picker.replaceChildren(...order.map(id => new Option(byId.get(id).textContent.trim(), id)));
+    picker.value = selected;
+    updateButtons();
+  }
+
   function save() {
-    try {localStorage.setItem(key,JSON.stringify(order));} catch {}
+    try {localStorage.setItem(storageKey, JSON.stringify(order));} catch {}
   }
-  picker.onchange=()=>update(picker.value);
-  function shift(delta) {
-    const id=picker.value;
-    const pos=order.indexOf(id);
-    if(pos<0 || pos+delta<0 || pos+delta>=order.length) return;
-    order.splice(pos,1);
-    order.splice(pos+delta,0,id);
-    update(id);
-    status.textContent=picker.selectedOptions[0].text+'移至第 '+(pos+delta+1)+' 項';
+
+  function move(direction, button) {
+    const selected = picker.value;
+    const index = order.indexOf(selected);
+    const destination = index + direction;
+    if (index < 0 || destination < 0 || destination >= order.length) return;
+    order.splice(index, 1);
+    order.splice(destination, 0, selected);
+    render(selected);
+    status.textContent = picker.selectedOptions[0].text + '已移至第 ' + (destination + 1) + ' 項';
+    if (button.disabled) picker.focus();
     save();
   }
-  up.onclick=()=>shift(-1);
-  down.onclick=()=>shift(1);
-  document.getElementById('function-reset').onclick=()=>{
-    order=defaults.slice();
-    update();
-    status.textContent='已恢復預設順序';
+
+  picker.onchange = updateButtons;
+  up.onclick = () => move(-1, up);
+  down.onclick = () => move(1, down);
+  document.getElementById('function-reset').onclick = () => {
+    order = defaults.slice();
+    render();
+    status.textContent = '已恢復預設順序';
     save();
   };
-  update();
+  render();
 }
+
+function setupNotebookNavigation() {
+  const navigation = document.getElementById('notebook-navigation');
+  const trigger = navigation.querySelector('summary');
+  document.addEventListener('click', event => {
+    if (navigation.open && !navigation.contains(event.target)) navigation.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !navigation.open) return;
+    navigation.open = false;
+    if (navigation.contains(document.activeElement)) trigger.focus({preventScroll:true});
+  });
+}
+
 function preparePdfLibrary() {
   const select=document.getElementById('past-year');
   const cards=document.getElementById('pdf-option-date');
@@ -31626,14 +31613,8 @@ renderPastList=function() {
     // 17. INITIALIZE APP
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
-      const download = document.getElementById('download-notebook');
-      const original = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      download.onclick = () => {
-        const url = URL.createObjectURL(new Blob([original], {type:'text/html;charset=utf-8'}));
-        Object.assign(document.createElement('a'), {href:url, download:'index.html'}).click();
-        setTimeout(() => URL.revokeObjectURL(url), 30000);
-      };
-      setupFunctionOrder();
+      setupNotebookNavigation();
+      setupNotebookOrder();
       preparePdfLibrary();
       document.querySelectorAll('[data-total]').forEach(span=>span.textContent=grammarData.length);
       for (const mode of ['flash','mc','drag','scramble','nuance','star']) {
